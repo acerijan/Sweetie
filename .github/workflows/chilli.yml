@@ -1,0 +1,61 @@
+
+name: Sweetie
+
+on:
+  schedule:
+    - cron: '15 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sweetie-green
+  cancel-in-progress: true
+
+jobs:
+  sweetie:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Sweetie Daily Progress
+        run: |
+          mkdir -p .sweetie
+
+          FILE=".sweetie/daily-progress.md"
+
+          MESSAGES=(
+            "Learned something new today"
+            "Improved project documentation"
+            "Worked on coding skills"
+            "Reviewed project architecture"
+            "Practiced problem solving"
+            "Improved code quality"
+            "Explored new technologies"
+            "Reviewed development progress"
+            "Worked on personal goals"
+            "Strengthened programming fundamentals"
+            "Organized project resources"
+            "Continued learning and growing"
+          )
+
+          MSG=${MESSAGES[$RANDOM % ${#MESSAGES[@]}]}
+
+          echo "- $(date -u '+%Y-%m-%d'): $MSG" >> "$FILE"
+
+      - name: Commit Progress
+        run: |
+          git config user.name "acerijan"
+          git config user.email "acerijan"
+
+          git add .sweetie/daily-progress.md
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Sweetie: Update daily progress 💚"
+            git push origin main
+          fi
